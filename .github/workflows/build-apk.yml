@@ -7,8 +7,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
   group: "mahaphotoroom-zip-build"
@@ -16,11 +14,8 @@ concurrency:
 
 jobs:
   deploy-web-live:
-    name: Extract Zip & Deploy Live Web (Auto-Update Host)
+    name: Extract Zip & Publish Live Web (gh-pages)
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     outputs:
       live_url: ${{ steps.meta.outputs.live_url }}
       build_id: ${{ steps.meta.outputs.build_id }}
@@ -59,19 +54,13 @@ jobs:
           }
           EOF
 
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
+      - name: Deploy _site to gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4
+        continue-on-error: true
         with:
-          enablement: true
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: '_site'
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./_site
+          publish_branch: gh-pages
 
   build-android-apk:
     name: Extract Zip & Build Android APK
