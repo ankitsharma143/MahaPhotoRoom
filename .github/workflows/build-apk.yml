@@ -61,6 +61,8 @@ jobs:
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
@@ -117,7 +119,6 @@ jobs:
           npm install
           npx cap add android
 
-          # Apply MahaPhotoRoom logo to Android launcher icons
           if [ -f "assets/icon-512.png" ]; then
             for d in android/app/src/main/res/mipmap-*; do
               if [ -d "$d" ]; then
@@ -186,29 +187,29 @@ jobs:
 
   publish-release:
     name: Publish GitHub Release (APK + EXE)
-    needs: [ deploy-web-live, build-android-apk, build-windows-exe ]
+    needs: [ deploy-web-live, build-windows-exe, build-android-apk ]
     runs-on: ubuntu-latest
     steps:
-      - name: Download Android APK
-        uses: actions/download-artifact@v4
-        with:
-          name: MahaPhotoRoom-Android-APK
-          path: release-assets
-
       - name: Download Windows EXE
         uses: actions/download-artifact@v4
         with:
           name: MahaPhotoRoom-Windows-EXE
           path: release-assets
 
-      - name: Create GitHub Release
+      - name: Download Android APK
+        uses: actions/download-artifact@v4
+        with:
+          name: MahaPhotoRoom-Android-APK
+          path: release-assets
+
+      - name: Create / Update GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ needs.deploy-web-live.outputs.build_id }}
           name: "MahaPhotoRoom ${{ needs.deploy-web-live.outputs.build_id }}"
           body: |
-            Automated build from zip by **MAHA INDUSTRIES**.
+            Automated build by **MAHA INDUSTRIES**.
             - **Live Web (Auto-Update Host):** ${{ needs.deploy-web-live.outputs.live_url }}
             - **Android APK:** `MahaPhotoRoom-Android.apk`
-            - **Windows EXE:** Attached below
+            - **Windows Desktop EXE:** Attached below
           files: release-assets/*
