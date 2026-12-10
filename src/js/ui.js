@@ -92,9 +92,9 @@ window.MahaApp = (function() {
   }
 
   /* ---------- HISTORY (UNDO / REDO) ---------- */
-  function pushHistory(label = 'Edit') {
+  function pushHistory(label = 'Edit', cloneBitmaps = false) {
     if (!state.doc) return;
-    const snap = L.serializeDocument(state.doc);
+    const snap = L.snapshotDocument(state.doc, cloneBitmaps);
     state.history = state.history.slice(0, state.historyIndex + 1);
     state.history.push({ label, snap });
     if (state.history.length > state.maxHistory) state.history.shift();
@@ -106,7 +106,7 @@ window.MahaApp = (function() {
   async function undo() {
     if (state.historyIndex <= 0) return;
     state.historyIndex--;
-    state.doc = await L.deserializeDocument(state.history[state.historyIndex].snap);
+    state.doc = L.snapshotDocument(state.history[state.historyIndex].snap, false);
     state.selectedLayerId = state.doc.layers[state.doc.layers.length - 1]?.id || null;
     updateUndoRedoButtons();
     renderAllEditorUI();
@@ -117,7 +117,7 @@ window.MahaApp = (function() {
   async function redo() {
     if (state.historyIndex >= state.history.length - 1) return;
     state.historyIndex++;
-    state.doc = await L.deserializeDocument(state.history[state.historyIndex].snap);
+    state.doc = L.snapshotDocument(state.history[state.historyIndex].snap, false);
     state.selectedLayerId = state.doc.layers[state.doc.layers.length - 1]?.id || null;
     updateUndoRedoButtons();
     renderAllEditorUI();
@@ -135,7 +135,7 @@ window.MahaApp = (function() {
   function scheduleAutosave() {
     if (!state.settings.autosave || !state.doc) return;
     clearTimeout(state.autosaveTimer);
-    state.autosaveTimer = setTimeout(() => saveCurrentProject(true), 2400);
+    state.autosaveTimer = setTimeout(() => saveCurrentProject(true), 6000);
   }
 
   async function saveCurrentProject(silent = false) {
@@ -245,35 +245,50 @@ window.MahaApp = (function() {
     });
   }
 
+  let histTimer = null;
+  function getPreviewMaxDim() {
+    return window.innerWidth <= 960 ? 640 : 960;
+  }
+
   function renderCanvas() {
     if (!state.doc) return;
     const canvas = document.getElementById('main-canvas');
     const overlay = document.getElementById('overlay-canvas');
     if (!canvas || !overlay) return;
 
-    L.compositeDocument(state.doc, canvas, state.loadedAssets, false);
+    const pMax = getPreviewMaxDim();
+    L.compositeDocument(state.doc, canvas, state.loadedAssets, false, pMax);
 
-    // Before/After split preview
+    // Keep visual CSS size at logical document dimensions so zoom/pan feel identical
+    canvas.style.width = `${state.doc.width}px`;
+    canvas.style.height = `${state.doc.height}px`;
+    overlay.style.width = `${state.doc.width}px`;
+    overlay.style.height = `${state.doc.height}px`;
+
+    // Before/After split preview (also at fast proxy scale)
     if (state.splitPreview) {
-      const beforeC = L.createBlankCanvas(state.doc.width, state.doc.height);
-      L.compositeDocument(state.doc, beforeC, state.loadedAssets, true);
-      const splitX = Math.round(state.doc.width * state.splitRatio);
+      const beforeC = L.createBlankCanvas(canvas.width, canvas.height);
+      L.compositeDocument(state.doc, beforeC, state.loadedAssets, true, pMax);
+      const splitX = Math.round(canvas.width * state.splitRatio);
       const ctx = canvas.getContext('2d');
       ctx.save();
       ctx.beginPath();
-      ctx.rect(0, 0, splitX, state.doc.height);
+      ctx.rect(0, 0, splitX, canvas.height);
       ctx.clip();
-      ctx.clearRect(0, 0, splitX, state.doc.height);
+      ctx.clearRect(0, 0, splitX, canvas.height);
       ctx.drawImage(beforeC, 0, 0);
       ctx.restore();
     }
 
-    overlay.width = canvas.width;
-    overlay.height = canvas.height;
+    if (overlay.width !== state.doc.width) overlay.width = state.doc.width;
+    if (overlay.height !== state.doc.height) overlay.height = state.doc.height;
     renderOverlay(overlay);
     updateCanvasTransform();
-    updateHistogramUI(canvas);
     updateSubbarReadout();
+
+    // Debounce histogram calculation so dragging sliders stays 60fps
+    clearTimeout(histTimer);
+    histTimer = setTimeout(() => updateHistogramUI(canvas), 240);
   }
 
   function renderOverlay(overlay) {
@@ -427,9 +442,11 @@ window.MahaApp = (function() {
   function getCanvasCoords(evt) {
     const canvas = document.getElementById('main-canvas');
     const rect = canvas.getBoundingClientRect();
+    const w = state.doc ? state.doc.width : canvas.width;
+    const h = state.doc ? state.doc.height : canvas.height;
     return {
-      x: ((evt.clientX - rect.left) / rect.width) * canvas.width,
-      y: ((evt.clientY - rect.top) / rect.height) * canvas.height
+      x: ((evt.clientX - rect.left) / rect.width) * w,
+      y: ((evt.clientY - rect.top) / rect.height) * h
     };
   }
 
@@ -605,7 +622,7 @@ window.MahaApp = (function() {
       state.dragging = null;
       state.snapGuides = { x: null, y: null };
       if (mode === 'move' || mode === 'paint' || mode === 'liquify') {
-        pushHistory(mode === 'move' ? 'Move Layer' : (mode === 'liquify' ? 'Liquify Warp' : 'Brush Stroke'));
+        pushHistory(mode === 'move' ? 'Move Layer' : (mode === 'liquify' ? 'Liquify Warp' : 'Brush Stroke'), mode !== 'move');
         scheduleRender();
       }
     });

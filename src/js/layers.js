@@ -108,6 +108,10 @@ window.MahaLayers = (function() {
       flipV: false,
       originalCanvas: cloneCanvas(srcCanvas),
       sourceCanvas: cloneCanvas(srcCanvas),
+      _previewCanvas: null,
+      _previewSrcRef: null,
+      _procCacheKey: null,
+      _procCacheCanvas: null,
       maskEnabled: false,
       maskCanvas: null,
       shadow: { enabled: false, type: 'contact', opacity: 38, blur: 20, offsetX: 0, offsetY: 14, reflection: 0 }
@@ -328,10 +332,35 @@ window.MahaLayers = (function() {
 
     if (layer.type === 'image' || layer.type === 'paint') {
       let bmp = layer.sourceCanvas;
+      const useProxy = Boolean(ctx._mahaFastPreview && layer.type === 'image' && bmp && Math.max(bmp.width, bmp.height) > ctx._mahaProxyMax);
+      if (useProxy) {
+        if (!layer._previewCanvas || layer._previewSrcRef !== bmp) {
+          const maxD = ctx._mahaProxyMax;
+          const r = maxD / Math.max(bmp.width, bmp.height);
+          const pc = createBlankCanvas(Math.round(bmp.width * r), Math.round(bmp.height * r));
+          const pctx = pc.getContext('2d');
+          pctx.imageSmoothingEnabled = true;
+          pctx.imageSmoothingQuality = 'medium';
+          pctx.drawImage(bmp, 0, 0, pc.width, pc.height);
+          layer._previewCanvas = pc;
+          layer._previewSrcRef = bmp;
+          layer._procCacheKey = null;
+        }
+        bmp = layer._previewCanvas;
+      }
       if (layer.type === 'image' && isPrimaryImage && globalAdj) {
-        bmp = window.MahaEngine.processCanvas(bmp, globalAdj);
-        if (globalAdj.lut && window.MahaPro) {
-          bmp = window.MahaPro.apply3DLutToCanvas(bmp, globalAdj.lut, globalAdj.lutStrength ?? 100);
+        const adjKey = useProxy ? JSON.stringify({ ...globalAdj, lut: globalAdj.lut ? globalAdj.lut.name + globalAdj.lutStrength : null }) + ':' + bmp.width : null;
+        if (useProxy && layer._procCacheKey === adjKey && layer._procCacheCanvas) {
+          bmp = layer._procCacheCanvas;
+        } else {
+          bmp = window.MahaEngine.processCanvas(bmp, globalAdj);
+          if (globalAdj.lut && window.MahaPro) {
+            bmp = window.MahaPro.apply3DLutToCanvas(bmp, globalAdj.lut, globalAdj.lutStrength ?? 100);
+          }
+          if (useProxy) {
+            layer._procCacheKey = adjKey;
+            layer._procCacheCanvas = bmp;
+          }
         }
       }
       if (layer.maskEnabled && layer.maskCanvas) {
@@ -460,16 +489,28 @@ window.MahaLayers = (function() {
     ctx.restore();
   }
 
-  function compositeDocument(doc, targetCanvas, loadedImages = {}, skipAdjustments = false) {
-    targetCanvas.width = doc.width;
-    targetCanvas.height = doc.height;
+  function compositeDocument(doc, targetCanvas, loadedImages = {}, skipAdjustments = false, previewMaxDim = 0) {
+    let scale = 1;
+    let outW = doc.width, outH = doc.height;
+    if (previewMaxDim > 0 && Math.max(doc.width, doc.height) > previewMaxDim) {
+      scale = previewMaxDim / Math.max(doc.width, doc.height);
+      outW = Math.round(doc.width * scale);
+      outH = Math.round(doc.height * scale);
+    }
+    if (targetCanvas.width !== outW) targetCanvas.width = outW;
+    if (targetCanvas.height !== outH) targetCanvas.height = outH;
     const ctx = targetCanvas.getContext('2d', { willReadFrequently: true });
-    ctx.clearRect(0, 0, doc.width, doc.height);
+    ctx._mahaFastPreview = previewMaxDim > 0;
+    ctx._mahaProxyMax = previewMaxDim || 720;
+    ctx.save();
+    ctx.clearRect(0, 0, outW, outH);
+    if (scale !== 1) ctx.scale(scale, scale);
     window.MahaTemplates.paintBackground(ctx, doc.width, doc.height, doc.background, loadedImages);
     const primaryImg = doc.layers.find(l => l.type === 'image');
     for (const layer of doc.layers) {
       renderLayer(ctx, layer, doc.width, doc.height, skipAdjustments ? null : doc.adjustments, primaryImg && layer.id === primaryImg.id);
     }
+    ctx.restore();
     return targetCanvas;
   }
 
@@ -489,6 +530,7 @@ window.MahaLayers = (function() {
         delete copy.sourceCanvas;
         delete copy.originalCanvas;
         delete copy.maskCanvas;
+        delete copy._previewCanvas; delete copy._previewSrcRef; delete copy._procCacheKey; delete copy._procCacheCanvas;
         return copy;
       })
     };
@@ -544,6 +586,25 @@ window.MahaLayers = (function() {
     createWatermarkLayer,
     ensureMaskCanvas,
     compositeDocument,
+    snapshotDocument: (doc, cloneBitmaps = false) => ({
+      id: doc.id,
+      name: doc.name,
+      width: doc.width,
+      height: doc.height,
+      background: doc.background ? { ...doc.background } : { type: 'transparent' },
+      adjustments: { ...JSON.parse(JSON.stringify({ ...doc.adjustments, lut: null })), lut: doc.adjustments.lut || null },
+      layers: doc.layers.map(l => ({
+        ...l,
+        shadow: l.shadow ? { ...l.shadow } : undefined,
+        sourceCanvas: cloneBitmaps && l.sourceCanvas ? cloneCanvas(l.sourceCanvas) : l.sourceCanvas,
+        originalCanvas: l.originalCanvas,
+        maskCanvas: cloneBitmaps && l.maskCanvas ? cloneCanvas(l.maskCanvas) : l.maskCanvas,
+        _previewCanvas: null,
+        _previewSrcRef: null,
+        _procCacheKey: null,
+        _procCacheCanvas: null
+      }))
+    }),
     serializeDocument,
     deserializeDocument
   };

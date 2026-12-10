@@ -483,6 +483,7 @@ input[type="range"]::-webkit-slider-thumb:hover {
 .canvas-wrapper {
   position: relative;
   transform-origin: center center;
+  will-change: transform;
   box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
   background-image:
     linear-gradient(45deg, #1f2433 25%, transparent 25%),
@@ -791,3 +792,5 @@ input[type="range"]::-webkit-slider-thumb:hover {
   .page-wrap { padding: 18px 14px 80px; }
   .hero-card { padding: 26px 20px; }
 }
+
+@media (max-width: 960px) { .modal-backdrop { backdrop-filter: none; } }

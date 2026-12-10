@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mahaphotoroom-v1.0.5-3baf467';
+const CACHE_NAME = 'mahaphotoroom-v1.0.6-89a4241';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
