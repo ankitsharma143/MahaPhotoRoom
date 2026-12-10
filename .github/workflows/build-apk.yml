@@ -1,0 +1,214 @@
+name: Auto Extract Zip & Build MahaPhotoRoom (APK + EXE + Live Update)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "mahaphotoroom-zip-build"
+  cancel-in-progress: false
+
+jobs:
+  deploy-web-live:
+    name: Extract Zip & Deploy Live Web (Auto-Update Host)
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      live_url: ${{ steps.meta.outputs.live_url }}
+      build_id: ${{ steps.meta.outputs.build_id }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract zip & stamp auto-update version
+        id: meta
+        run: |
+          ZIP_FILE=$(ls *.zip 2>/dev/null | head -n 1)
+          if [ -n "$ZIP_FILE" ]; then
+            echo "Extracting $ZIP_FILE..."
+            unzip -o "$ZIP_FILE" -d _extracted
+            APP_DIR=$(dirname "$(find _extracted -name 'index.html' | head -n 1)")
+          else
+            APP_DIR="."
+          fi
+
+          OWNER="${{ github.repository_owner }}"
+          REPO="${{ github.event.repository.name }}"
+          LIVE_URL="https://${OWNER}.github.io/${REPO}/"
+          BUILD_ID="v1.0.${{ github.run_number }}-${GITHUB_SHA::7}"
+          echo "live_url=${LIVE_URL}" >> "$GITHUB_OUTPUT"
+          echo "build_id=${BUILD_ID}" >> "$GITHUB_OUTPUT"
+
+          mkdir -p _site
+          cp -r "$APP_DIR"/* _site/
+          [ -f _site/sw.js ] && sed -i "s/__BUILD_ID__/${BUILD_ID}/g" _site/sw.js
+          cat << EOF > _site/version.json
+          {
+            "appName": "MahaPhotoRoom — MAHA PHOTO STUDIO",
+            "buildId": "${BUILD_ID}",
+            "liveUrl": "${LIVE_URL}",
+            "updatedAt": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+          }
+          EOF
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '_site'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  build-android-apk:
+    name: Extract Zip & Build Android APK
+    needs: deploy-web-live
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Extract zip & build Capacitor Android APK
+        run: |
+          ZIP_FILE=$(ls *.zip 2>/dev/null | head -n 1)
+          if [ -n "$ZIP_FILE" ]; then
+            unzip -o "$ZIP_FILE" -d _extracted
+            APP_DIR=$(dirname "$(find _extracted -name 'index.html' | head -n 1)")
+          else
+            APP_DIR="."
+          fi
+
+          cd "$APP_DIR"
+          mkdir -p www
+          cp index.html manifest.json sw.js version.json www/ 2>/dev/null || true
+          cp -r src assets www/ 2>/dev/null || true
+
+          LIVE_URL="${{ needs.deploy-web-live.outputs.live_url }}"
+          node -e "
+            const fs = require('fs');
+            const cfg = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
+            cfg.webDir = 'www';
+            cfg.server = { url: '${LIVE_URL}', cleartext: false, androidScheme: 'https' };
+            fs.writeFileSync('capacitor.config.json', JSON.stringify(cfg, null, 2));
+          "
+
+          npm install
+          npx cap add android
+
+          # Apply MahaPhotoRoom logo to Android launcher icons
+          if [ -f "assets/icon-512.png" ]; then
+            for d in android/app/src/main/res/mipmap-*; do
+              if [ -d "$d" ]; then
+                cp assets/icon-512.png "$d/ic_launcher.png" || true
+                cp assets/icon-512.png "$d/ic_launcher_round.png" || true
+                cp assets/icon-512.png "$d/ic_launcher_foreground.png" || true
+              fi
+            done
+          fi
+
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/MahaPhotoRoom-Android.apk"
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MahaPhotoRoom-Android-APK
+          path: MahaPhotoRoom-Android.apk
+
+  build-windows-exe:
+    name: Extract Zip & Build Windows EXE
+    needs: deploy-web-live
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Extract zip & build Electron Windows EXE
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem -Filter "*.zip" | Select-Object -First 1
+          if ($zip) {
+            Expand-Archive -Path $zip.FullName -DestinationPath "_extracted" -Force
+            $idx = Get-ChildItem -Path "_extracted" -Filter "index.html" -Recurse | Select-Object -First 1
+            $appDir = $idx.DirectoryName
+          } else {
+            $appDir = "."
+          }
+
+          Set-Location $appDir
+          $cfg = @{
+            liveUrl = "${{ needs.deploy-web-live.outputs.live_url }}"
+            buildId = "${{ needs.deploy-web-live.outputs.build_id }}"
+          } | ConvertTo-Json
+          New-Item -ItemType Directory -Force -Path "electron" | Out-Null
+          Set-Content -Path "electron/app-config.json" -Value $cfg -Encoding UTF8
+
+          npm install
+          npm run build:win
+          New-Item -ItemType Directory -Force -Path "$env:GITHUB_WORKSPACE\win-out" | Out-Null
+          Copy-Item "dist\*.exe" "$env:GITHUB_WORKSPACE\win-out\"
+
+      - name: Upload Windows EXE artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: MahaPhotoRoom-Windows-EXE
+          path: win-out/*.exe
+
+  publish-release:
+    name: Publish GitHub Release (APK + EXE)
+    needs: [ deploy-web-live, build-android-apk, build-windows-exe ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Android APK
+        uses: actions/download-artifact@v4
+        with:
+          name: MahaPhotoRoom-Android-APK
+          path: release-assets
+
+      - name: Download Windows EXE
+        uses: actions/download-artifact@v4
+        with:
+          name: MahaPhotoRoom-Windows-EXE
+          path: release-assets
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.deploy-web-live.outputs.build_id }}
+          name: "MahaPhotoRoom ${{ needs.deploy-web-live.outputs.build_id }}"
+          body: |
+            Automated build from zip by **MAHA INDUSTRIES**.
+            - **Live Web (Auto-Update Host):** ${{ needs.deploy-web-live.outputs.live_url }}
+            - **Android APK:** `MahaPhotoRoom-Android.apk`
+            - **Windows EXE:** Attached below
+          files: release-assets/*
