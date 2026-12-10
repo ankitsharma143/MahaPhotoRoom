@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0a0c12">
+  <title>MAHA PHOTO STUDIO — Professional Photo Editing &amp; AI Creative Studio | MAHA INDUSTRIES</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="src/css/studio.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Top Application Bar -->
+    <header class="topbar">
+      <div class="brand-lockup" data-nav="welcome">
+        <img src="assets/logo.png" alt="MahaPhotoRoom Logo" style="width:34px;height:34px;border-radius:9px;object-fit:cover;border:1px solid rgba(245,158,11,0.45);flex-shrink:0;">
+        <div>
+          <div class="brand-title">MahaPhotoRoom</div>
+          <div class="brand-sub">MAHA INDUSTRIES</div>
+        </div>
+      </div>
+
+      <nav class="topbar-nav" aria-label="Studio Navigation">
+        <button class="nav-pill active" data-nav="welcome">Welcome</button>
+        <button class="nav-pill" data-nav="dashboard">Dashboard</button>
+        <button class="nav-pill" data-nav="import">Import</button>
+        <button class="nav-pill" data-nav="editor">Photo Editor</button>
+        <button class="nav-pill" data-nav="ai">AI Studio</button>
+        <button class="nav-pill" data-nav="backgrounds">Backgrounds</button>
+        <button class="nav-pill" data-nav="product">Product Studio</button>
+        <button class="nav-pill" data-nav="social">Social Design</button>
+        <button class="nav-pill" data-nav="projects">My Projects</button>
+        <button class="nav-pill" data-nav="settings">Settings</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn btn-icon" id="btn-undo" title="Undo (Ctrl+Z)" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+        </button>
+        <button class="btn btn-icon" id="btn-redo" title="Redo (Ctrl+Y)" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
+        </button>
+        <button class="btn btn-sm" id="btn-save" title="Save Project Locally (Ctrl+S)">Save</button>
+        <button class="btn btn-sm btn-primary" id="btn-export">Export</button>
+      </div>
+    </header>
+
+    <main class="main-viewport">
+      <!-- 1. WELCOME SCREEN -->
+      <section class="screen active" id="screen-welcome">
+        <div class="page-wrap">
+          <div class="hero-card">
+            <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px;">
+              <img src="assets/logo.png" alt="MahaPhotoRoom Emblem" style="width:68px;height:68px;border-radius:16px;object-fit:cover;border:1.5px solid rgba(245,158,11,0.5);box-shadow:0 10px 28px rgba(99,102,241,0.35);">
+              <div>
+                <div class="hero-kicker" style="margin-bottom:6px;">MAHA INDUSTRIES • MAHAPHOTOROOM SUITE</div>
+                <h1 class="hero-title" style="margin-bottom:0;">MAHA PHOTO STUDIO</h1>
+              </div>
+            </div>
+            <p class="hero-desc">Professional Photo Editing &amp; AI Creative Studio. Non-destructive multi-layer photo editing, tone curves, 6-band HSL, studio cutouts, e-commerce product photography, and social templates — running directly on your device with zero login required.</p>
+            <div class="hero-cta-row">
+              <button class="btn btn-primary" data-nav="import">Import Photo or Project</button>
+              <button class="btn btn-gold" data-open-sample="productHeadphones" data-sample-title="Studio Headphones">Try Product Cutout Demo</button>
+              <button class="btn" data-open-sample="editorialPortrait" data-sample-title="Editorial Portrait">Open Portrait Editor</button>
+              <button class="btn" data-nav="dashboard">Open Dashboard</button>
+            </div>
+          </div>
+
+          <div class="section-header">
+            <div><div class="section-title">Creative Workspaces</div><div class="section-sub">Jump directly into any specialized studio module</div></div>
+          </div>
+          <div class="grid-cards">
+            <div class="studio-card" data-nav="editor">
+              <div class="studio-card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg></div>
+              <h3>Main Photo Editor</h3>
+              <p>Non-destructive Exposure, Curves, Levels, 6-Band HSL, 3-Way Color Grading, Perspective, Layers, Masks &amp; Retouching.</p>
+            </div>
+            <div class="studio-card" data-nav="ai">
+              <div class="studio-card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg></div>
+              <h3>AI Editing Studio</h3>
+              <p>On-device Studio Cutout, Object Removal Inpaint, 2× Upscale, Skin Smooth, Shadows &amp; pluggable Cloud AI API connectors.</p>
+            </div>
+            <div class="studio-card" data-nav="product">
+              <div class="studio-card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg></div>
+              <h3>Product Photography Studio</h3>
+              <p>1-click Amazon &amp; Flipkart white listings, luxury travertine stages, contact shadows, studio lighting &amp; floor reflections.</p>
+            </div>
+            <div class="studio-card" data-nav="social">
+              <div class="studio-card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg></div>
+              <h3>Social Media Design Studio</h3>
+              <p>Editable multi-layer templates for Instagram, YouTube, Facebook, Posters, Ads, Business Cards &amp; Product Labels.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. PROFESSIONAL DASHBOARD -->
+      <section class="screen" id="screen-dashboard">
+        <div class="page-wrap">
+          <div class="section-header">
+            <div><div class="section-title">Professional Studio Dashboard</div><div class="section-sub">MAHA INDUSTRIES — Offline-Ready Non-Destructive Creative Workstation</div></div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-primary" data-nav="import">Import Image</button>
+              <button class="btn" data-nav="projects">My Projects</button>
+            </div>
+          </div>
+
+          <div class="grid-cards" style="margin-bottom:24px;">
+            <div class="studio-card" data-open-sample="editorialPortrait" data-sample-title="Editorial Portrait">
+              <div class="thumb-preview" style="border-radius:8px;"><img data-sample-img="editorialPortrait" alt="Editorial Portrait Sample"></div>
+              <h3>Edit Studio Portrait</h3>
+              <p>Test Tone Curves, 6-Band HSL, Skin Smoothing, Portrait Enhance &amp; Before/After split view.</p>
+            </div>
+            <div class="studio-card" data-open-sample="productHeadphones" data-sample-title="Studio Headphones">
+              <div class="thumb-preview" style="border-radius:8px;background:#fff;"><img data-sample-img="productHeadphones" alt="Product Headphones Sample"></div>
+              <h3>Edit E-Commerce Product</h3>
+              <p>Test Automatic Background Removal, Amazon/Flipkart presets, Luxury Podium &amp; Reflections.</p>
+            </div>
+            <div class="studio-card" data-nav="backgrounds">
+              <div class="thumb-preview" style="border-radius:8px;"><img data-sample-img="luxuryTravertine" alt="Luxury Travertine Backdrop"></div>
+              <h3>Background Studio</h3>
+              <p>Transparent, Solid, Gradient, Photography, Nature, Office, Luxury &amp; 3D studio backdrops.</p>
+            </div>
+            <div class="studio-card" data-nav="settings">
+              <div class="studio-card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83"/></svg></div>
+              <h3>API &amp; Platform Settings</h3>
+              <p>Configure Remove.bg / Stability AI keys, autosave preferences &amp; Android/Windows packaging.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. IMAGE IMPORT & BATCH SCREEN -->
+      <section class="screen" id="screen-import">
+        <div class="page-wrap">
+          <div class="section-header">
+            <div><div class="section-title">Import Image, Project or Batch Queue</div><div class="section-sub">Supports JPG, JPEG, PNG (with transparency), WEBP, and saved .maha.json projects</div></div>
+          </div>
+          <div class="dropzone" id="import-dropzone">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <div style="font-size:15px;font-weight:600;">Drop an image or .maha.json project here, or click to browse</div>
+            <div class="section-sub">All processing runs locally in your browser — no upload or login required</div>
+            <input type="file" id="import-file-input" accept="image/*,.json" style="display:none;">
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:20px;">
+            <div class="control-group">
+              <div class="control-group-title">Create Blank Canvas</div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input type="number" id="imp-bw" value="1200" style="width:100px;"> <span>×</span>
+                <input type="number" id="imp-bh" value="1200" style="width:100px;">
+                <button class="btn btn-primary" id="btn-create-blank">Create</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-group-title">Batch Image Processing &amp; Export</div>
+              <input type="file" id="batch-files-inp" accept="image/*" multiple>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <select id="batch-fmt">
+                  <option value="jpg">JPG (High Quality)</option>
+                  <option value="png">PNG (Lossless)</option>
+                  <option value="webp">WEBP</option>
+                  <option value="bmp">BMP</option>
+                  <option value="pdf">PDF (300 DPI)</option>
+                  <option value="ico">ICO</option>
+                </select>
+                <input type="number" id="batch-maxw" value="2000" style="width:95px;" title="Max Dimension px">
+                <label style="font-size:12px;display:flex;align-items:center;gap:5px;"><input type="checkbox" id="batch-hq" checked> HQ Enhance</label>
+                <label style="font-size:12px;display:flex;align-items:center;gap:5px;"><input type="checkbox" id="batch-cutout"> Auto Cutout + White</label>
+                <label style="font-size:12px;display:flex;align-items:center;gap:5px;"><input type="checkbox" id="batch-apply-adj" checked> Apply edits</label>
+                <button class="btn btn-primary btn-sm" id="btn-run-batch">Convert &amp; Download ZIP</button>
+              </div>
+              <div id="batch-status" class="section-sub">Select multiple images to resize, grade, and export together.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. MAIN PHOTO EDITOR -->
+      <section class="screen screen-editor" id="screen-editor">
+        <aside class="tool-rail" aria-label="Editor Tools">
+          <button class="tool-btn active" data-tool="move" title="Move / Transform"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg><span>Move</span></button>
+          <button class="tool-btn" data-tool="crop" title="Crop, Rotate & Resize"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6.13 1L6 16a2 2 0 0 0 2 2h15"/><path d="M1 6.13L16 6a2 2 0 0 1 2 2v15"/></svg><span>Crop</span></button>
+          <button class="tool-btn" data-tool="select" title="Marquee Selection"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 3"/></svg><span>Select</span></button>
+          <button class="tool-btn" data-tool="wand" title="Magic Wand Selection"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="M3 21l9-9"/></svg><span>Wand</span></button>
+          <button class="tool-btn" data-tool="brush" title="Brush"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9.06 11.9l8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/></svg><span>Brush</span></button>
+          <button class="tool-btn" data-tool="eraser" title="Eraser"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 20H7L3 16c-.6-.6-.6-1.5 0-2.1l10-10c.6-.6 1.5-.6 2.1 0l6 6c.6.6.6 1.5 0 2.1L13 20"/><path d="M6 11l7 7"/></svg><span>Eraser</span></button>
+          <button class="tool-btn" data-tool="stamp" title="Clone Stamp"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 20h14"/><path d="M5 17h14v-2a3 3 0 0 0-3-3H8a3 3 0 0 0-3 3v2z"/><path d="M10 12V7a2 2 0 1 1 4 0v5"/></svg><span>Clone</span></button>
+          <button class="tool-btn" data-tool="heal" title="Healing Brush"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18.36 5.64a5 5 0 0 0-7.07 0L5.64 11.3a5 5 0 0 0 7.07 7.07l5.65-5.66a5 5 0 0 0 0-7.07z"/><line x1="9" y1="15" x2="15" y2="9"/></svg><span>Heal</span></button>
+          <button class="tool-btn" data-tool="liquify" title="Liquify & Warp"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg><span>Liquify</span></button>
+          <button class="tool-btn" data-tool="text" title="Text & Curved Text"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg><span>Text</span></button>
+          <button class="tool-btn" data-tool="shape" title="Shapes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12 2 22 20 2 20"/></svg><span>Shape</span></button>
+          <button class="tool-btn" data-tool="sticker" title="Stickers & Graphics"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/></svg><span>Sticker</span></button>
+          <button class="tool-btn" data-tool="frame" title="Borders & Watermarks"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg><span>Frame</span></button>
+        </aside>
+
+        <div class="canvas-stage">
+          <div class="canvas-subbar">
+            <div id="doc-meta-readout" class="section-sub" style="white-space:nowrap;">No active project</div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button class="btn btn-sm btn-primary" id="btn-snap-toggle" title="Toggle Magnetic Smart Alignment Guides">Snap</button>
+              <button class="btn btn-sm" id="btn-split-toggle" title="Toggle Before / After Split Preview">Before / After</button>
+              <button class="btn btn-icon" id="btn-zoom-out" title="Zoom Out (-)">-</button>
+              <span id="zoom-readout" style="font-size:11.5px;min-width:42px;text-align:center;">100%</span>
+              <button class="btn btn-icon" id="btn-zoom-in" title="Zoom In (+)">+</button>
+              <button class="btn btn-sm" id="btn-zoom-fit" title="Fit to Screen (0)">Fit</button>
+            </div>
+          </div>
+
+          <div class="canvas-viewport" id="canvas-viewport">
+            <div class="canvas-wrapper" id="canvas-wrapper">
+              <canvas id="main-canvas"></canvas>
+              <canvas id="overlay-canvas"></canvas>
+              <div class="split-bar" id="split-bar" style="display:none;">
+                <div class="split-handle" id="split-handle">&harr;</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="inspector">
+          <div class="inspector-tabs">
+            <button class="inspector-tab active" data-tab="adjust">Adjust</button>
+            <button class="inspector-tab" data-tab="procolor">Pro Color</button>
+            <button class="inspector-tab" data-tab="tool">Tool</button>
+            <button class="inspector-tab" data-tab="layers">Layers</button>
+          </div>
+          <div class="inspector-body" id="inspector-body"></div>
+        </aside>
+      </section>
+
+      <!-- 5. AI EDITING STUDIO -->
+      <section class="screen" id="screen-ai">
+        <div class="page-wrap">
+          <div class="section-header">
+            <div><div class="section-title">AI Editing Studio</div><div class="section-sub">Real on-device algorithmic modules + honest pluggable Cloud AI REST adapters (zero fake outputs)</div></div>
+          </div>
+          <div id="ai-studio-content"></div>
+        </div>
+      </section>
+
+      <!-- 6. BACKGROUND STUDIO -->
+      <section class="screen" id="screen-backgrounds">
+        <div class="page-wrap">
+          <div class="section-header">
+            <div><div class="section-title">Professional Background Studio</div><div class="section-sub">Transparent, Solid, Gradient, Photography, Product, Nature, Office, Luxury &amp; 3D Backdrops</div></div>
+          </div>
+          <div id="bg-studio-content"></div>
+        </div>
+      </section>
+
+      <!-- 7. PRODUCT PHOTOGRAPHY STUDIO -->
+      <section class="screen" id="screen-product">
+        <div class="page-wrap">
+          <div class="section-header">
+            <div><div class="section-title">Product Photography Studio</div><div class="section-sub">E-Commerce Catalog Automation for Amazon, Flipkart, Shopify &amp; Luxury Ads</div></div>
+          </div>
+          <div id="product-studio-content"></div>
+        </div>
+      </section>
+
+      <!-- 8. SOCIAL MEDIA DESIGN STUDIO -->
+      <section class="screen" id="screen-social">
+        <div class="page-wrap">
+          <div class="section-header">
+            <div><div class="section-title">Social Media &amp; Marketing Design Studio</div><div class="section-sub">Editable multi-layer templates with lazy-loaded previews and custom dimensions</div></div>
+          </div>
+          <div id="social-studio-content"></div>
+        </div>
+      </section>
+
+      <!-- 9. MY PROJECTS -->
+      <section class="screen" id="screen-projects">
+        <div class="page-wrap">
+          <div class="section-header">
+            <div><div class="section-title">My Projects (Local Offline Storage)</div><div class="section-sub">Saved non-destructively in IndexedDB with full layers, masks and adjustment state</div></div>
+            <button class="btn btn-primary" data-nav="import">Import / New</button>
+          </div>
+          <div id="projects-list-content"></div>
+        </div>
+      </section>
+
+      <!-- 10. SETTINGS -->
+      <section class="screen" id="screen-settings">
+        <div class="page-wrap">
+          <div class="section-header">
+            <div><div class="section-title">Studio Settings &amp; API Configuration</div><div class="section-sub">MAHA PHOTO STUDIO • MAHA INDUSTRIES</div></div>
+          </div>
+          <div id="settings-content"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Single-Hand Bottom Navigation -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+      <button class="nav-pill" data-nav="dashboard">Home</button>
+      <button class="nav-pill" data-nav="editor">Editor</button>
+      <button class="nav-pill" data-nav="ai">AI</button>
+      <button class="nav-pill" data-nav="product">Product</button>
+      <button class="nav-pill" data-nav="social">Social</button>
+      <button class="nav-pill" data-nav="projects">Projects</button>
+    </nav>
+  </div>
+
+  <!-- Pro High-Quality & Multi-Format Converter / Export Modal -->
+  <div class="modal-backdrop" id="export-modal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:740px;">
+      <div class="modal-head">
+        <strong>Pro High-Quality Converter &amp; Multi-Format Export</strong>
+        <button class="btn btn-ghost btn-icon" id="exp-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:#0a0c12;border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;">
+          <img id="exp-preview-img" alt="Export Preview" style="max-height:175px;max-width:100%;border-radius:6px;background:repeating-conic-gradient(#262d3f 0% 25%,#12151f 0% 50%) 50%/14px 14px;">
+          <div id="exp-size-est" class="section-sub" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-group-title"><span>Select One or Multiple Output Formats (Multi-Format auto-packages as ZIP)</span></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:7px;font-size:12px;">
+            <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" class="exp-multi-fmt" value="png" checked> PNG (Lossless)</label>
+            <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" class="exp-multi-fmt" value="png-transparent"> Transparent PNG</label>
+            <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" class="exp-multi-fmt" value="jpg"> JPG (High Quality)</label>
+            <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" class="exp-multi-fmt" value="jpeg"> JPEG</label>
+            <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" class="exp-multi-fmt" value="webp"> WEBP (Web Pro)</label>
+            <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" class="exp-multi-fmt" value="bmp"> BMP (24-bit)</label>
+            <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" class="exp-multi-fmt" value="ico"> ICO (256px Icon)</label>
+            <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" class="exp-multi-fmt" value="svg"> SVG (Vector Wrap)</label>
+            <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" class="exp-multi-fmt" value="pdf"> PDF (300 DPI Print)</label>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;">
+          <label>High-Quality Preset
+            <select id="exp-hq-preset" style="width:100%;margin-top:4px;">
+              <option value="orig">Original Resolution</option>
+              <option value="2x">2× HD Upscale (Sharp)</option>
+              <option value="4k">4K UHD (3840px Max)</option>
+              <option value="print300">Print 300 DPI Ready</option>
+            </select>
+          </label>
+          <label>Quality (<span id="exp-q-v">95%</span>)
+            <input type="range" id="exp-q" min="10" max="100" value="95" style="margin-top:12px;">
+          </label>
+          <label>Width (px)<input type="number" id="exp-w" style="width:100%;margin-top:4px;"></label>
+          <label>Height (px)<input type="number" id="exp-h" style="width:100%;margin-top:4px;"></label>
+        </div>
+
+        <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;">
+          <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="exp-lock" checked> Lock Aspect Ratio</label>
+          <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="exp-hq-sharpen" checked> High-Quality Detail Enhance &amp; Sharpen</label>
+          <span class="badge badge-local">EXIF Privacy Cleaned on Export</span>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" id="exp-cancel">Cancel</button>
+        <button class="btn btn-primary" id="exp-download">Convert &amp; Download</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <script src="src/js/icons.js"></script>
+  <script src="src/js/engine.js"></script>
+  <script src="src/js/ai-modules.js"></script>
+  <script src="src/js/templates.js"></script>
+  <script src="src/js/layers.js"></script>
+  <script src="src/js/storage.js"></script>
+  <script src="src/js/pro-tools.js"></script>
+  <script src="src/js/ui.js"></script>
+</body>
+</html>

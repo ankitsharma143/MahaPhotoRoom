@@ -1,0 +1,31 @@
+{
+  "name": "maha-photo-studio",
+  "version": "1.0.0",
+  "description": "MahaPhotoRoom — MAHA PHOTO STUDIO by MAHA INDUSTRIES",
+  "author": "MAHA INDUSTRIES",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "npx http-server . -p 8080 -o",
+    "electron:dev": "electron .",
+    "build:win": "electron-builder --win nsis portable",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android",
+    "test": "node tests/engine.test.js"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3",
+    "@capacitor/cli": "^6.1.0",
+    "@capacitor/core": "^6.1.0",
+    "@capacitor/android": "^6.1.0"
+  },
+  "build": {
+    "appId": "com.mahaindustries.mahaphotoroom",
+    "productName": "MahaPhotoRoom",
+    "files": ["index.html", "manifest.json", "sw.js", "version.json", "src/**/*", "assets/**/*", "electron/**/*"],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": ["nsis", "portable"]
+    }
+  }
+}
