@@ -26,11 +26,12 @@ jobs:
       - name: Extract zip & stamp auto-update version
         id: meta
         run: |
-          ZIP_FILE=$(ls *.zip 2>/dev/null | head -n 1)
+          ZIP_FILE=$(ls *.zip 2>/dev/null | head -n 1 || true)
           if [ -n "$ZIP_FILE" ]; then
             echo "Extracting $ZIP_FILE..."
             unzip -o "$ZIP_FILE" -d _extracted
-            APP_DIR=$(dirname "$(find _extracted -name 'index.html' | head -n 1)")
+            INDEX_PATH=$(find _extracted -name 'index.html' | head -n 1)
+            APP_DIR=$(dirname "$INDEX_PATH")
           else
             APP_DIR="."
           fi
@@ -44,7 +45,9 @@ jobs:
 
           mkdir -p _site
           cp -r "$APP_DIR"/* _site/
-          [ -f _site/sw.js ] && sed -i "s/__BUILD_ID__/${BUILD_ID}/g" _site/sw.js
+          if [ -f _site/sw.js ]; then
+            sed -i "s/__BUILD_ID__/${BUILD_ID}/g" _site/sw.js
+          fi
           cat << EOF > _site/version.json
           {
             "appName": "MahaPhotoRoom — MAHA PHOTO STUDIO",
@@ -83,10 +86,11 @@ jobs:
 
       - name: Extract zip & build Capacitor Android APK
         run: |
-          ZIP_FILE=$(ls *.zip 2>/dev/null | head -n 1)
+          ZIP_FILE=$(ls *.zip 2>/dev/null | head -n 1 || true)
           if [ -n "$ZIP_FILE" ]; then
             unzip -o "$ZIP_FILE" -d _extracted
-            APP_DIR=$(dirname "$(find _extracted -name 'index.html' | head -n 1)")
+            INDEX_PATH=$(find _extracted -name 'index.html' | head -n 1)
+            APP_DIR=$(dirname "$INDEX_PATH")
           else
             APP_DIR="."
           fi
@@ -108,12 +112,13 @@ jobs:
           npm install
           npx cap add android
 
+          # Copy MahaPhotoRoom logo ONLY to density mipmap folders (skip mipmap-anydpi-v26 to avoid XML conflict)
           if [ -f "assets/icon-512.png" ]; then
-            for d in android/app/src/main/res/mipmap-*; do
-              if [ -d "$d" ]; then
-                cp assets/icon-512.png "$d/ic_launcher.png" || true
-                cp assets/icon-512.png "$d/ic_launcher_round.png" || true
-                cp assets/icon-512.png "$d/ic_launcher_foreground.png" || true
+            for d in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+              if [ -d "android/app/src/main/res/$d" ]; then
+                cp assets/icon-512.png "android/app/src/main/res/$d/ic_launcher.png"
+                cp assets/icon-512.png "android/app/src/main/res/$d/ic_launcher_round.png"
+                cp assets/icon-512.png "android/app/src/main/res/$d/ic_launcher_foreground.png"
               fi
             done
           fi
@@ -134,6 +139,8 @@ jobs:
     name: Extract Zip & Build Windows EXE
     needs: deploy-web-live
     runs-on: windows-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: false
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
