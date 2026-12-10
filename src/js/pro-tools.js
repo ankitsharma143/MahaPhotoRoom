@@ -493,6 +493,89 @@ window.MahaPro = (function() {
     getBrandKit,
     saveBrandKit,
     loadCustomFontFile,
-    inspectImageMetadata
+    inspectImageMetadata,
+    downloadBlob: async function(blob, filename, mime = blob.type || 'application/octet-stream') {
+      const isMobile = /Android|iPhone|iPad|iPod|Mobile|wv/i.test(navigator.userAgent || '');
+      const file = typeof File !== 'undefined' ? new File([blob], filename, { type: mime }) : null;
+      const objUrl = URL.createObjectURL(blob);
+
+      // 1. Trigger standard DOM-attached anchor download with 30s delayed revoke (critical for mobile browsers!)
+      const triggerAnchor = (href) => {
+        const a = document.createElement('a');
+        a.href = href;
+        a.download = filename;
+        a.rel = 'noopener';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { a.remove(); }, 1500);
+      };
+
+      if (!isMobile) {
+        triggerAnchor(objUrl);
+        setTimeout(() => URL.revokeObjectURL(objUrl), 30000);
+        return { method: 'desktop-download' };
+      }
+
+      // 2. On Android / Mobile WebView: try native Web Share Sheet first, and ALSO show guaranteed Save/Share Modal!
+      let shared = false;
+      if (file && navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+        try {
+          await navigator.share({ files: [file], title: filename, text: 'Exported from MahaPhotoRoom' });
+          shared = true;
+        } catch (err) {
+          // User cancelled or WebView restricted share -> fall through to Save Sheet
+        }
+      }
+
+      // Build Data URI for Android WebView direct download & long-press image saving
+      const dataUrl = await new Promise((resolve) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(fr.result);
+        fr.onerror = () => resolve(objUrl);
+        fr.readAsDataURL(blob);
+      });
+
+      if (!shared) {
+        triggerAnchor(dataUrl);
+      }
+
+      // Populate & open the Mobile Save/Share Modal so user ALWAYS has a working save path on any Android WebView
+      const modal = document.getElementById('mobile-save-modal');
+      if (modal) {
+        const titleEl = document.getElementById('msave-filename');
+        const imgEl = document.getElementById('msave-preview');
+        const linkEl = document.getElementById('msave-direct-link');
+        const shareBtn = document.getElementById('msave-share-btn');
+        const tipEl = document.getElementById('msave-tip');
+        if (titleEl) titleEl.textContent = `${filename} (${(blob.size / 1024).toFixed(1)} KB)`;
+        if (imgEl) {
+          if (mime.startsWith('image/') && mime !== 'image/x-icon' && mime !== 'image/bmp') {
+            imgEl.src = dataUrl;
+            imgEl.style.display = 'block';
+            if (tipEl) tipEl.textContent = 'Tap "Share / Save to Phone" below, or long-press the image above and tap "Download / Save image".';
+          } else {
+            imgEl.style.display = 'none';
+            if (tipEl) tipEl.textContent = 'Tap "Share / Save to Phone" (recommended on Android APK) or "Direct Download".';
+          }
+        }
+        if (linkEl) {
+          linkEl.href = dataUrl;
+          linkEl.download = filename;
+        }
+        if (shareBtn) {
+          shareBtn.onclick = async () => {
+            if (file && navigator.share) {
+              try { await navigator.share({ files: [file], title: filename }); } catch (_) {}
+            } else {
+              triggerAnchor(dataUrl);
+            }
+          };
+        }
+        modal.classList.add('open');
+      }
+      setTimeout(() => URL.revokeObjectURL(objUrl), 60000);
+      return { method: shared ? 'mobile-share' : 'mobile-sheet' };
+    }
   };
 })();

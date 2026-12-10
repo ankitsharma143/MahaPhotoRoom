@@ -361,6 +361,25 @@
     </div>
   </div>
 
+  <!-- Mobile / Android Save & Share Sheet -->
+  <div class="modal-backdrop" id="mobile-save-modal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="modal-head">
+        <strong>Save File to Phone</strong>
+        <button class="btn btn-ghost btn-icon" id="msave-close">&times;</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <div id="msave-filename" style="font-weight:600;font-size:13px;word-break:break-all;"></div>
+        <img id="msave-preview" alt="Exported File" style="display:none;max-height:240px;max-width:100%;margin:0 auto;border-radius:8px;border:1px solid var(--border);">
+        <p id="msave-tip" class="section-sub"></p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button class="btn btn-primary" id="msave-share-btn">Share / Save to Phone (Android)</button>
+          <a class="btn" id="msave-direct-link" download style="text-decoration:none;">Direct Download File</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-stack" id="toast-stack"></div>
 
   <script src="src/js/icons.js"></script>

@@ -1728,11 +1728,7 @@ window.MahaApp = (function() {
         return { name: sz.name, data: enc.bytes };
       });
       const zip = P.createZipBlob(files);
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(zip);
-      a.download = `${(state.doc.name || 'maha_product').replace(/[^a-z0-9-_]+/gi,'_')}_MultiSize_Pack.zip`;
-      a.click();
-      URL.revokeObjectURL(a.href);
+      await P.downloadBlob(zip, `${(state.doc.name || 'maha_product').replace(/[^a-z0-9-_]+/gi,'_')}_MultiSize_Pack.zip`, 'application/zip');
       toast('Downloaded 5-size E-Commerce & Social ZIP pack!', 'success');
     });
 
@@ -1871,11 +1867,7 @@ window.MahaApp = (function() {
       const proj = await S.getProject(b.getAttribute('data-export-proj'));
       if (!proj) return;
       const blob = new Blob([JSON.stringify(proj)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${(proj.name || 'project').replace(/\s+/g,'_')}.maha.json`;
-      a.click();
-      URL.revokeObjectURL(a.href);
+      await P.downloadBlob(blob, `${(proj.name || 'project').replace(/\s+/g,'_')}.maha.json`, 'application/json');
     }));
     el.querySelectorAll('[data-del-proj]').forEach(b => b.addEventListener('click', async () => {
       await S.deleteProject(b.getAttribute('data-del-proj'));
@@ -2037,7 +2029,7 @@ window.MahaApp = (function() {
     document.getElementById('exp-size-est').textContent = `Output: ${canvas.width}×${canvas.height}px (${selected.join(', ').toUpperCase() || 'PNG'})${multiNote}`;
   }
 
-  function executeExportDownload() {
+  async function executeExportDownload() {
     const selected = [...document.querySelectorAll('.exp-multi-fmt:checked')].map(c => c.value);
     if (!selected.length) return toast('Select at least one export format.', 'error');
     const q = Number(document.getElementById('exp-q').value) / 100;
@@ -2048,17 +2040,13 @@ window.MahaApp = (function() {
       const canvas = buildExportMasterCanvas(fmt === 'png-transparent');
       const enc = P.encodeCanvasToFormat(canvas, fmt, q, 300);
       const blob = new Blob([enc.bytes], { type: enc.mime });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `${baseName}.${enc.ext}`;
-      a.click();
-      URL.revokeObjectURL(a.href);
+      const fname = `${baseName}.${enc.ext}`;
       document.getElementById('export-modal').classList.remove('open');
-      toast(`Converted & downloaded ${a.download} (${(enc.bytes.length / 1024).toFixed(1)} KB)`, 'success');
+      await P.downloadBlob(blob, fname, enc.mime);
+      toast(`Ready: ${fname} (${(enc.bytes.length / 1024).toFixed(1)} KB)`, 'success');
       return;
     }
 
-    // Multiple formats selected -> convert all and package into 1 ZIP archive!
     const masterOpaque = buildExportMasterCanvas(false);
     const masterTrans = selected.includes('png-transparent') ? buildExportMasterCanvas(true) : null;
     const entries = selected.map(fmt => {
@@ -2068,13 +2056,10 @@ window.MahaApp = (function() {
       return { name: `${baseName}${suffix}.${enc.ext}`, data: enc.bytes };
     });
     const zipBlob = P.createZipBlob(entries);
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(zipBlob);
-    a.download = `${baseName}_MultiFormat_${selected.length}x.zip`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    const zname = `${baseName}_MultiFormat_${selected.length}x.zip`;
     document.getElementById('export-modal').classList.remove('open');
-    toast(`Converted ${selected.length} formats into ${a.download}`, 'success');
+    await P.downloadBlob(zipBlob, zname, 'application/zip');
+    toast(`Converted ${selected.length} formats into ${zname}`, 'success');
   }
 
   /* ---------- BATCH HIGH-QUALITY CONVERTER & AUTO-CUTOUT ZIP ---------- */
@@ -2110,11 +2095,7 @@ window.MahaApp = (function() {
       await new Promise(r => setTimeout(r, 40));
     }
     const zipBlob = P.createZipBlob(entries);
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(zipBlob);
-    a.download = `MahaPhotoRoom_Batch_${entries.length}_${fmt.toUpperCase()}.zip`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+    await P.downloadBlob(zipBlob, `MahaPhotoRoom_Batch_${entries.length}_${fmt.toUpperCase()}.zip`, 'application/zip');
     status.textContent = `Completed! Downloaded ${entries.length} converted files in 1 ZIP.`;
     toast(`Batch ZIP ready (${entries.length} images converted to ${fmt.toUpperCase()}).`, 'success');
   }
@@ -2201,6 +2182,7 @@ window.MahaApp = (function() {
 
     // Export modal bindings
     document.getElementById('exp-close')?.addEventListener('click', () => document.getElementById('export-modal').classList.remove('open'));
+    document.getElementById('msave-close')?.addEventListener('click', () => document.getElementById('mobile-save-modal').classList.remove('open'));
     document.getElementById('exp-cancel')?.addEventListener('click', () => document.getElementById('export-modal').classList.remove('open'));
     document.getElementById('exp-download')?.addEventListener('click', executeExportDownload);
     document.getElementById('btn-snap-toggle')?.addEventListener('click', () => {
